@@ -50,6 +50,7 @@ const Updater = {
     if (UI.open !== 'update') return;
     const L = this.latest, st = this.state;
     let h = `<div class="story upd"><h2>Atualizações</h2><p class="free">Versão instalada: <b>${GAME_VERSION}</b>${L ? ` · Versão mais nova: <b>${L.version}</b>` : ''}</p>`;
+    if (st === 'available' && this.folderErr) h += `<p class="warnbox">⚠ ${this.folderErr}</p>`;
     if (st === 'checking') h += `<p>Procurando atualizações…</p>`;
     else if (st === 'error') h += this.err === 'privado'
       ? `<p class="warnbox">Não consegui acessar o repositório do jogo no GitHub. Ele está <b>privado</b>, e o navegador só consegue baixar atualizações de um repositório <b>público</b>.</p>`
@@ -62,11 +63,11 @@ const Updater = {
     if (st === 'available') {
       if (this.isOnline()) h += `<button class="buy" onclick="Updater.reloadFresh()">Atualizar agora</button>`;
       else if (this.canWriteFolder()) h += `<button class="buy" onclick="Updater.install()">Atualizar agora</button>`;
-      else h += `<a class="buy" href="https://github.com/${REPO}/archive/refs/heads/main.zip">Baixar a versão nova (ZIP)</a>`;
+      else h += `<a class="buy" target="_blank" href="https://github.com/${REPO}/archive/refs/heads/main.zip">Baixar a versão nova (ZIP)</a>`;
     }
     if (st !== 'updating' && st !== 'checking') h += `<button class="buy alt" onclick="Updater.check(true)">Verificar de novo</button>`;
     h += `<button class="buy alt" onclick="UI.close()">Fechar</button></div>`;
-    if (st === 'available' && !this.isOnline() && this.canWriteFolder()) h += `${this.folderErr ? `<p class="warnbox">${this.folderErr}</p>` : ''}<p class="hint">O jogo aberto agora está na pasta:<br><b style="user-select:all">${this.gameFolder()}</b><br>Na primeira vez (e sempre que você abrir o jogo de outra pasta) o navegador pede para escolher <b>essa pasta</b> e permitir salvar nela.</p><div class="row"><button class="buy alt" onclick="Updater.install(true)">Escolher a pasta de novo</button></div>`;
+    if (st === 'available' && !this.isOnline() && this.canWriteFolder()) h += `<p class="hint">O jogo aberto agora está na pasta:<br><b style="user-select:all">${this.gameFolder()}</b><br>Na primeira vez (e sempre que você abrir o jogo de outra pasta) o navegador pede para escolher <b>essa pasta</b> e permitir salvar nela.</p><div class="row"><button class="buy${this.folderErr ? '' : ' alt'}" onclick="Updater.install(true)">Escolher a pasta do jogo</button><a class="buy alt" target="_blank" href="https://github.com/${REPO}/archive/refs/heads/main.zip">Baixar ZIP</a></div>`;
     if (st === 'available' && !this.isOnline() && !this.canWriteFolder()) h += `<p class="hint">Seu navegador não permite atualizar a pasta sozinho. Use o Chrome ou o Edge para atualizar com um clique.</p>`;
     h += `<p class="hint">Seu progresso fica salvo no navegador e não é apagado ao atualizar.</p></div>`;
     document.getElementById('panel').innerHTML = h;
@@ -91,20 +92,25 @@ const Updater = {
     } catch (e) { return null; }
   },
   async folder(forcePick) {
-    let dir = forcePick ? null : await this.getHandle();
+    let dir = forcePick ? null : await this.getHandle(), prompted = false;
     if (dir) {
-      const p = await dir.requestPermission({ mode: 'readwrite' });
-      if (p !== 'granted' || (await this.sameGame(dir)) !== GAME_VERSION) dir = null; // pasta antiga (outro download): pede de novo
-    }
-    if (!dir) {
-      UI.toast('Escolha a pasta do jogo aberto agora: ' + this.gameFolder(), 'warn');
-      dir = await window.showDirectoryPicker({ id: 'vale-ferrado', mode: 'readwrite' });
+      let p = 'prompt';
+      try { p = await dir.queryPermission({ mode: 'readwrite' }); } catch (e) {}
+      if (p !== 'granted') { prompted = true; p = await dir.requestPermission({ mode: 'readwrite' }); }
+      if (p !== 'granted') throw new Error('negado');
       const v = await this.sameGame(dir);
-      if (v === null) throw new Error('pasta');
-      if (v !== GAME_VERSION) throw new Error('outra:' + v);
-      await this.setHandle(dir);
-      if (window.Backup) Backup.handle = null;
+      if (v === GAME_VERSION) return dir;
+      // pasta guardada é de outra cópia do jogo: precisa escolher de novo.
+      // se o navegador já mostrou um pedido de permissão neste clique, a janela de pasta só abre num clique novo
+      if (prompted) throw new Error('trocar');
     }
+    UI.toast('Escolha a pasta do jogo aberto agora: ' + this.gameFolder(), 'warn');
+    dir = await window.showDirectoryPicker({ id: 'vale-ferrado', mode: 'readwrite' });
+    const v = await this.sameGame(dir);
+    if (v === null) throw new Error('pasta');
+    if (v !== GAME_VERSION) throw new Error('outra:' + v);
+    await this.setHandle(dir);
+    if (window.Backup) Backup.handle = null;
     return dir;
   },
 
@@ -112,11 +118,16 @@ const Updater = {
     let dir;
     try { dir = await this.folder(forcePick); }
     catch (e) {
-      if (e.name === 'AbortError') return;
-      const msg = e.message === 'pasta' ? 'Essa pasta não tem o jogo (index.html e js/data.js).'
-        : e.message.startsWith('outra:') ? `Essa pasta tem outra cópia do jogo (versão ${e.message.slice(6)}), não a que está aberta (versão ${GAME_VERSION}).`
-        : 'Não foi possível acessar a pasta.';
-      this.state = 'available'; this.folderErr = msg + ' Escolha a pasta: ' + this.gameFolder(); this.render(); UI.toast(msg, 'warn');
+      const m = e.message || '';
+      const msg = e.name === 'AbortError' ? 'A janela foi fechada sem escolher a pasta.'
+        : m === 'pasta' ? 'Essa pasta não tem o jogo (index.html e js/data.js).'
+        : m.startsWith('outra:') ? `Essa pasta tem outra cópia do jogo (versão ${m.slice(6)}), não a que está aberta (versão ${GAME_VERSION}).`
+        : m === 'negado' ? 'O navegador não recebeu permissão para salvar na pasta do jogo.'
+        : m === 'trocar' ? 'A pasta que o jogo tinha guardado é de outra cópia do jogo.'
+        : e.name === 'SecurityError' || e.name === 'NotAllowedError' ? 'O navegador bloqueou a janela de escolher a pasta.'
+        : `Não foi possível acessar a pasta (${e.name || m}).`;
+      this.state = 'available'; this.folderErr = msg + ' Clique em <b>Escolher a pasta do jogo</b> e selecione: ' + this.gameFolder();
+      this.open();
       return;
     }
     this.folderErr = null;

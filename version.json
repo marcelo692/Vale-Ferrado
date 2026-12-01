@@ -1,9 +1,9 @@
 {
-  "version": "3.25.0",
-  "date": "2026-11-27",
+  "version": "3.25.1",
+  "date": "2026-12-01",
   "notes": [
-    "Bigorna Rúnica no último andar da masmorra: guarda a mochila e forja as picaretas ali mesmo",
-    "Dois portais de saída: para a vila (perto do Seu Bento) ou para a porta rúnica"
+    "Atualizador: quando o navegador não consegue abrir a pasta, agora aparece o aviso no topo da janela com o botão “Escolher a pasta do jogo” (antes o clique parecia não fazer nada)",
+    "Botão “Baixar ZIP” como alternativa na janela de atualização"
   ],
   "files": [
     {
@@ -96,7 +96,7 @@
     },
     {
       "path": "js/updater.js",
-      "size": 11161
+      "size": 12110
     },
     {
       "path": "js/web-stubs.js",
@@ -120,7 +120,7 @@
     },
     {
       "path": "version.json",
-      "size": 2189
+      "size": 2087
     }
   ]
 }
