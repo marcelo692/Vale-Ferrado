@@ -151,6 +151,13 @@ const Dungeon = {
       const hx = fromHole.x - c.x, hy = fromHole.y - c.y, hs = 3.2, x0 = -cw / 2, x1 = cw / 2;
       const boxes = [[x0, hx - hs, x0, x1], [hx + hs, x1, x0, x1], [hx - hs, hx + hs, x0, hy - hs], [hx - hs, hx + hs, hy + hs, x1]];
       for (const [ax, bx, ay, by] of boxes) { if (bx - ax < 0.1 || by - ay < 0.1) continue; const b = mesh(new THREE.BoxGeometry(bx - ax, 1.2, by - ay), stone); b.position.set(c.x + (ax + bx) / 2, cy + 0.6, c.y + (ay + by) / 2); G.add(b); }
+      // poço por cima do buraco: paredes escuras subindo e uma tampa de pedra (antes dava para ver o céu)
+      const SH = 7, sx0 = c.x + hx, sy0 = c.y + hy, rock = mat('#1c1820');
+      for (const [dx, dy, w, d] of [[-1, 0, 0.8, hs * 2 + 1.6], [1, 0, 0.8, hs * 2 + 1.6], [0, -1, hs * 2 + 1.6, 0.8], [0, 1, hs * 2 + 1.6, 0.8]]) {
+        const sw = mesh(new THREE.BoxGeometry(w, SH, d), rock); sw.position.set(sx0 + dx * (hs + 0.4), cy + SH / 2, sy0 + dy * (hs + 0.4)); G.add(sw);
+      }
+      const cap = mesh(new THREE.BoxGeometry(hs * 2 + 1.6, 1, hs * 2 + 1.6), rock); cap.position.set(sx0, cy + SH + 0.5, sy0); G.add(cap);
+      for (let i = 0; i < 6; i++) { const rr = 0.3 + r() * 0.5, st = mesh(jitterGeo(new THREE.ConeGeometry(rr, 1 + r() * 2, 5, 2), rr * 0.25, 200 + i), rock); st.rotation.x = Math.PI; st.position.set(sx0 + (r() - 0.5) * hs * 1.6, cy + SH - 0.8, sy0 + (r() - 0.5) * hs * 1.6); G.add(st); }
     } else { const b = mesh(new THREE.BoxGeometry(cw, 1.2, cw), stone); b.position.set(c.x, cy + 0.6, c.y); G.add(b); }
     // estalactites no teto e estalagmites no chão (enfeite)
     for (let i = 0; i < 70; i++) {

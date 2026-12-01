@@ -1776,8 +1776,9 @@ const Render = {
   // ---------- picaretas (martelos 31 a 59): cada faixa fica mais enfeitada, com brilho e partículas crescentes ----------
   makePick(L, g, handle, len, hw, hl) {
     const p = Math.min(1, (L - 31) / 28), tier = L >= 61 ? 9 : L <= 34 ? 0 : L <= 37 ? 1 : L <= 40 ? 2 : L <= 44 ? 3 : L <= 47 ? 4 : L <= 50 ? 5 : L <= 55 ? 6 : L <= 57 ? 7 : 8;
-    const gem = L === 61 ? '#ffe27a' : hammerLook(L).head;
-    const PAL = [
+    const dunOre = L >= 61 ? RESOURCES.find(r => r.dun && r.ideal === Math.min(70, L)) : null, k9 = L - 61; // picaretas da masmorra: cada uma com a cor do seu minério
+    let gem = dunOre ? dunOre.c2 : hammerLook(L).head;
+    let PAL = [
       { h: '#8e949c', t: '#c4cad0', glow: null },
       { h: '#5f6a76', t: '#c9d3dd', glow: '#bfe6ff' },
       { h: '#aab6c4', t: '#ffffff', glow: '#ffffff' },
@@ -1789,6 +1790,7 @@ const Render = {
       { h: '#2a2224', t: '#ff8a3d', glow: '#ff6a2a' },
       { h: '#f2ead2', t: '#ffd34d', glow: '#ffe27a' },
     ][tier];
+    if (dunOre) PAL = { h: new THREE.Color(dunOre.c).offsetHSL(0, 0, 0.08).getStyle(), t: dunOre.c2, glow: dunOre.c2 };
     const gcol = new THREE.Color(PAL.glow || '#ffffff'), glowOn = !!PAL.glow;
     handle.material = mat(L >= 41 ? '#2a2230' : '#5a3f2a');
     const hr = 0.028 + L * 0.0006;
@@ -1809,11 +1811,19 @@ const Render = {
     for (const sd of [-1, 1]) { const [tx, ty] = P(sd); const tip = mesh(new THREE.ConeGeometry(thk * 0.3, hl * 0.28, 5), mat(PAL.t, Object.assign({ shininess: 110, specular: '#fff' }, tier >= 4 ? { emissive: PAL.glow || '#fff', emissiveIntensity: 0.3 } : {})), false); tip.rotation.z = -sd * (Math.PI / 2 + 0.55); tip.position.set(tx + sd * hl * 0.1, ty - hl * 0.1, 0); head.add(tip); }
     const sock = mesh(new THREE.BoxGeometry(hw * 1.5, thk * 1.2, depth * 1.45), mat(PAL.t, { shininess: 90, specular: '#fff' }), false); sock.position.y = arch * 0.82; head.add(sock);
     const col = mesh(new THREE.CylinderGeometry(hr * 2.0, hr * 1.6, 0.06, 8), mat(PAL.t, { shininess: 90 }), false); col.position.y = -0.02; head.add(col);
-    if (tier >= 5) for (let i = 0; i < (tier === 9 ? 5 : tier >= 7 ? 3 : 1); i++) { const x = (i - (tier === 9 ? 2 : tier >= 7 ? 1 : 0)) * half * 0.38, [, y] = P(x / half); const sp = mesh(new THREE.ConeGeometry(thk * 0.2, thk * 0.9, 4), mat(PAL.t, { emissive: PAL.glow, emissiveIntensity: 0.5 }), false); sp.position.set(x, y + thk * 0.75, 0); head.add(sp); }
+    if (tier >= 5) for (let i = 0, ns = tier === 9 ? 3 + Math.floor(k9 / 2) * 2 : tier >= 7 ? 3 : 1; i < ns; i++) { const x = (i - (ns - 1) / 2) * half * (tier === 9 ? 1.6 / ns : 0.38), [, y] = P(x / half); const sp = mesh(new THREE.ConeGeometry(thk * 0.2, thk * 0.9, 4), mat(PAL.t, { emissive: PAL.glow, emissiveIntensity: 0.5 }), false); sp.position.set(x, y + thk * 0.75, 0); head.add(sp); }
     if (tier === 6 || tier === 7 || tier === 9) {
       const gm = () => mat(gem, { emissive: gem, emissiveIntensity: 0.9, shininess: 150, specular: '#ffffff', transparent: true, opacity: 0.92 });
       const g0 = mesh(new THREE.OctahedronGeometry(thk * 0.85, 0), gm(), false); g0.scale.set(0.8, 1.1, 0.8); g0.position.set(0, arch + thk * 0.55, 0); head.add(g0);
       for (const sd of [-1, 1]) { const g1 = mesh(new THREE.OctahedronGeometry(thk * 0.42, 0), gm(), false); const [gx, gy] = P(sd * 0.62); g1.position.set(gx, gy + thk * 0.35, 0); head.add(g1); }
+    }
+    if (tier === 9) {
+      head.scale.setScalar(1 + k9 * 0.035); // cresce um pouco a cada nível
+      if (L >= 66) for (const sd of [-1, 1]) { // asas de lâmina atrás da cabeça
+        const bl = mesh(new THREE.ConeGeometry(thk * 0.35, hl * (0.7 + (L - 66) * 0.12), 4), mat(PAL.t, { emissive: PAL.glow, emissiveIntensity: 0.5, shininess: 120 }), false);
+        bl.scale.z = 0.25; bl.position.set(sd * half * 0.35, arch + thk * 0.9, -depth * 0.2); bl.rotation.z = -sd * 0.9; head.add(bl);
+      }
+      if (L >= 70) { const crown = mesh(new THREE.TorusGeometry(half * 0.55, 0.014, 6, 24), new THREE.MeshBasicMaterial({ color: PAL.glow, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }), false); crown.position.y = arch + thk; crown.rotation.x = Math.PI / 2; head.add(crown); }
     }
     g.add(head); g.userData.headY = len; g.userData.head = head;
     // brilho, partículas e cristais girando: ficam mais fortes a cada faixa
@@ -1823,7 +1833,7 @@ const Render = {
       const base = 0.04 + p * 0.36, ph0 = L;
       aura.onBeforeRender = () => { aura.material.opacity = base * (0.72 + 0.28 * Math.sin(performance.now() / 240 + ph0)); };
     }
-    const n = L < 35 ? 0 : Math.round(3 + p * 30);
+    const n = L < 35 ? 0 : Math.round(3 + p * 30) + (tier === 9 ? k9 * 4 : 0);
     if (n) {
       const pos = new Float32Array(n * 3), cl = new Float32Array(n * 3), ph = [];
       for (let i = 0; i < n; i++) ph.push({ a: Math.random() * 6.28, s: 0.3 + Math.random() * 0.9, r: Math.random(), x: Math.random() * 2 - 1 });
@@ -1842,9 +1852,9 @@ const Render = {
       head.add(pts);
     }
     if (tier >= 7) {
-      const orbit = new THREE.Group(), cnt = tier === 9 ? 8 : tier === 8 ? 5 : 3; orbit.position.y = arch * 0.7; head.add(orbit);
+      const orbit = new THREE.Group(), cnt = tier === 9 ? 3 + k9 : tier === 8 ? 5 : 3; orbit.position.y = arch * 0.7; head.add(orbit);
       for (let i = 0; i < cnt; i++) {
-        const c = tier === 9 ? ['#ff6a6a', '#ffd34d', '#7af0ff', '#c06af0'][i % 4] : i % 2 ? '#ffffff' : (PAL.glow || '#fff'), sh = mesh(new THREE.OctahedronGeometry(0.035 + p * 0.03, 0), new THREE.MeshBasicMaterial({ color: c }), false);
+        const c = tier === 9 ? (i % 2 ? '#ffffff' : gem) : i % 2 ? '#ffffff' : (PAL.glow || '#fff'), sh = mesh(new THREE.OctahedronGeometry(0.035 + p * 0.03, 0), new THREE.MeshBasicMaterial({ color: c }), false);
         const a = i / cnt * Math.PI * 2; sh.position.set(Math.cos(a) * hl * 0.95, Math.sin(a * 2) * 0.05, Math.sin(a) * hl * 0.95); orbit.add(sh);
         if (i === 0) sh.onBeforeRender = () => { orbit.rotation.y = performance.now() / 1000 * 2.6; };
       }

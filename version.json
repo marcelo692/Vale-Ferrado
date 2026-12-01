@@ -1,8 +1,9 @@
 {
-  "version": "3.25.2",
+  "version": "3.26.0",
   "date": "2026-12-01",
   "notes": [
-    "Na vila a velocidade tem um teto: com melhorias de movimento e transporte dá para andar entre as lojas sem passar direto"
+    "Masmorra: o buraco por onde você cai agora vira um poço de pedra fechado (não dá mais para ver o céu nos andares de baixo)",
+    "Picaretas 61 a 70 com visual próprio: cor do minério de cada nível, cabeça maior, mais espinhos e cristais girando a cada nível, lâminas a partir da 66 e coroa de luz na 70"
   ],
   "files": [
     {
@@ -47,7 +48,7 @@
     },
     {
       "path": "js/dungeon.js",
-      "size": 18926
+      "size": 19846
     },
     {
       "path": "js/game.js",
@@ -79,7 +80,7 @@
     },
     {
       "path": "js/render3d.js",
-      "size": 252106
+      "size": 253258
     },
     {
       "path": "js/robots.js",
@@ -119,7 +120,7 @@
     },
     {
       "path": "version.json",
-      "size": 2166
+      "size": 2027
     }
   ]
 }
