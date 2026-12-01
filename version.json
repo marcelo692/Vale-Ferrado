@@ -1,9 +1,9 @@
 {
-  "version": "3.26.0",
+  "version": "3.26.1",
   "date": "2026-12-01",
   "notes": [
-    "Masmorra: o buraco por onde você cai agora vira um poço de pedra fechado (não dá mais para ver o céu nos andares de baixo)",
-    "Picaretas 61 a 70 com visual próprio: cor do minério de cada nível, cabeça maior, mais espinhos e cristais girando a cada nível, lâminas a partir da 66 e coroa de luz na 70"
+    "Martelos e picaretas na mão com tamanho máximo: do 55 ao 70 (e o Martelo do Vale) não tampam mais a tela",
+    "Brilho em volta das picaretas mais fraco na primeira pessoa"
   ],
   "files": [
     {
@@ -80,7 +80,7 @@
     },
     {
       "path": "js/render3d.js",
-      "size": 253258
+      "size": 253867
     },
     {
       "path": "js/robots.js",
@@ -120,7 +120,7 @@
     },
     {
       "path": "version.json",
-      "size": 2027
+      "size": 2219
     }
   ]
 }

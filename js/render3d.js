@@ -1829,8 +1829,8 @@ const Render = {
     // brilho, partículas e cristais girando: ficam mais fortes a cada faixa
     if (tier >= 1) {
       const aura = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.getGlowTex(), color: gcol, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.1 }));
-      aura.scale.setScalar(hl * (1.0 + p * 1.9)); aura.position.y = arch * 0.7; head.add(aura);
-      const base = 0.04 + p * 0.36, ph0 = L;
+      aura.scale.setScalar(hl * (1.0 + p * 0.9)); aura.position.y = arch * 0.7; head.add(aura); // brilho menor: não lava a tela na primeira pessoa
+      const base = 0.04 + p * 0.22, ph0 = L;
       aura.onBeforeRender = () => { aura.material.opacity = base * (0.72 + 0.28 * Math.sin(performance.now() / 240 + ph0)); };
     }
     const n = L < 35 ? 0 : Math.round(3 + p * 30) + (tier === 9 ? k9 * 4 : 0);
@@ -1954,7 +1954,14 @@ const Render = {
     if (G.era >= 5) { const pis = mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.2, 6), mat('#d8dde2', { shininess: 80 }), false); pis.rotation.x = Math.PI / 2; pis.position.set(0.05, 0.04, 0.14); wrist.add(pis); }
     // martelo/picareta: cresce com o nível; nos cabos compridos a mão segura mais embaixo, para todos acertarem o mesmo ponto
     const ham = this.hammerInHand(L), sc = (0.3 + (L - 1) / 60 * 0.22) * (L === 60 ? 1 : L >= 61 ? 0.4 : L >= 40 ? 0.52 : L >= 31 ? 0.62 : 1);
-    ham.scale.setScalar(sc); ham.rotation.set(-0.15, 0, 0); ham.position.set(0, -0.03, 0); wrist.add(ham); this.vmHam = ham;
+    ham.scale.setScalar(sc);
+    { // teto de tamanho na mão: nenhum martelo/picareta passa de ~0,6 (antes o 57-60 e o 70 tampavam metade da tela)
+      ham.updateMatrixWorld(true); const bx = new THREE.Box3();
+      ham.traverse(o => { if (o.isMesh && !o.isSprite && o.geometry) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); bx.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
+      const sz = bx.getSize(new V3()), M = Math.max(sz.y, Math.max(sz.x, sz.z) * 1.35), cap = 0.56;
+      if (M > cap) ham.scale.setScalar(sc * cap / M);
+    }
+    ham.rotation.set(-0.15, 0, 0); ham.position.set(0, -0.03, 0); wrist.add(ham); this.vmHam = ham;
     if (ham.userData.head) { wrist.updateWorldMatrix(true, true); const hp = wrist.worldToLocal(ham.userData.head.getWorldPosition(new V3())); if (hp.length() > 0.3) ham.position.sub(hp.sub(hp.clone().setLength(0.3))); else if (hp.length() < 0.24) ham.scale.multiplyScalar(0.24 / hp.length()); } // curtos crescem até alcançar
     if (this.quality === 'leve') { const u = ham.userData; this.bakeNode(ham, true, { skip: new Set([u.orbit, u.ring].filter(Boolean)) }); } // Leve: martelo da mão numa peça só
     this.vmShoulder = shoulder; this.vmElbowG = elbow; this.vmWrist = wrist;
