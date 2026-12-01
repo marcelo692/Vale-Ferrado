@@ -1,9 +1,8 @@
 {
-  "version": "3.25.1",
+  "version": "3.25.2",
   "date": "2026-12-01",
   "notes": [
-    "Atualizador: quando o navegador não consegue abrir a pasta, agora aparece o aviso no topo da janela com o botão “Escolher a pasta do jogo” (antes o clique parecia não fazer nada)",
-    "Botão “Baixar ZIP” como alternativa na janela de atualização"
+    "Na vila a velocidade tem um teto: com melhorias de movimento e transporte dá para andar entre as lojas sem passar direto"
   ],
   "files": [
     {
@@ -52,7 +51,7 @@
     },
     {
       "path": "js/game.js",
-      "size": 61606
+      "size": 62003
     },
     {
       "path": "js/i18n.js",
@@ -60,15 +59,15 @@
     },
     {
       "path": "js/lang/en.js",
-      "size": 65779
+      "size": 66002
     },
     {
       "path": "js/lang/es.js",
-      "size": 67991
+      "size": 68229
     },
     {
       "path": "js/lang/tr.js",
-      "size": 67274
+      "size": 67500
     },
     {
       "path": "js/missions.js",
@@ -120,7 +119,7 @@
     },
     {
       "path": "version.json",
-      "size": 2087
+      "size": 2166
     }
   ]
 }

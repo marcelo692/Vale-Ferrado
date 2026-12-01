@@ -695,5 +695,6 @@ I18N.tr = {
 "ᚱ Portal da porta rúnica": "ᚱ Rün kapısı portalı",
 "leva para a entrada da masmorra": "seni zindanın girişine götürür",
 "⚒ Bigorna Rúnica": "⚒ Rün Örsü",
-"[E] guardar a mochila e forjar": "[E] çantayı depola ve dövme yap"
+"[E] guardar a mochila e forjar": "[E] çantayı depola ve dövme yap",
+"Na vila você anda mais devagar para não passar direto pelas lojas. Fora dela a velocidade volta ao normal.": "Köyde dükkanları kaçırmaman için daha yavaş hareket edersin. Köyün dışında hızın normale döner."
 };

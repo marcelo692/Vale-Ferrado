@@ -603,7 +603,9 @@ const Game = {
       else if (this.S.time - (this.lastClickT || -9) > 1.2) { P.stamina = Math.min(1, P.stamina + dt / (P.moving ? 7 : 3.5)); if (P.tired && P.stamina > 0.3) P.tired = false; }
       // aceleração suave: arranca e para em ~0,1 s (sem "liga/desliga" seco); no ar o controle é mais mole
       let sp = 0;
-      if (len) { mx /= len; my /= len; sp = this.speed() * (ride ? ride.mult : 1) * (P.sprint ? 1.75 : 1) * (P.tired && !ride ? 0.8 : 1) * climb; }
+      if (len) { mx /= len; my /= len; sp = this.speed() * (ride ? ride.mult : 1) * (P.sprint ? 1.75 : 1) * (P.tired && !ride ? 0.8 : 1) * climb;
+        // na vila a velocidade tem teto (com melhorias + patinete/hoverboard ficava impossível andar entre as casas)
+        if (this.inCity && !Dev.fly) { const cap = P.sprint ? 10 : 7; if (sp > cap) { sp = cap; if (!this.citySlowTip) { this.citySlowTip = true; UI.toast(tt("Na vila você anda mais devagar para não passar direto pelas lojas. Fora dela a velocidade volta ao normal.")); } } } }
       const tau = (len ? 0.075 : 0.055) * (this.onGround() ? 1 : 2.4), kv = 1 - Math.exp(-dt / tau);
       P.vx += (mx * sp - P.vx) * kv; P.vy += (my * sp - P.vy) * kv;
       const vs = Math.hypot(P.vx, P.vy);

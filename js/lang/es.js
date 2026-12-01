@@ -695,5 +695,6 @@ I18N.es = {
 "ᚱ Portal da porta rúnica": "ᚱ Portal de la puerta rúnica",
 "leva para a entrada da masmorra": "te lleva a la entrada de la mazmorra",
 "⚒ Bigorna Rúnica": "⚒ Yunque Rúnico",
-"[E] guardar a mochila e forjar": "[E] guardar la mochila y forjar"
+"[E] guardar a mochila e forjar": "[E] guardar la mochila y forjar",
+"Na vila você anda mais devagar para não passar direto pelas lojas. Fora dela a velocidade volta ao normal.": "En la villa andas más despacio para no pasar de largo por las tiendas. Fuera de ella la velocidad vuelve a la normalidad."
 };

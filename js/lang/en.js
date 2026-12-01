@@ -695,5 +695,6 @@ I18N.en = {
 "ᚱ Portal da porta rúnica": "ᚱ Runic door portal",
 "leva para a entrada da masmorra": "takes you to the dungeon entrance",
 "⚒ Bigorna Rúnica": "⚒ Runic Anvil",
-"[E] guardar a mochila e forjar": "[E] store backpack and forge"
+"[E] guardar a mochila e forjar": "[E] store backpack and forge",
+"Na vila você anda mais devagar para não passar direto pelas lojas. Fora dela a velocidade volta ao normal.": "In the village you move slower so you don't zoom past the shops. Outside it your speed goes back to normal."
 };
